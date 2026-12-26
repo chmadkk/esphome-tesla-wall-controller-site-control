@@ -8,12 +8,7 @@ The firmware targets an ESP32-based LilyGO T-CAN485. Its current pin assignment 
 
 ## ESPHome files
 
-Put these four files together in the ESPHome configuration directory:
-
-- `twc-site-controller-control.yaml`
-- `site_controller_control.h`
-- `site_controller_protocol.h`
-- `site_controller_policy.h`
+Put `twc-site-controller-control.yaml` in the ESPHome configuration directory. The `external_components` entry downloads `components/twc_site` from GitHub during validation and compilation. That component contains the three C++ headers; no manual header copies are needed. The ESPHome builder needs access to GitHub. `refresh: 0s` checks for new commits on every validation, including the dashboard's automatic checks.
 
 Copy `secrets.example.yaml` to `secrets.yaml` in that directory. Fill in the Wi-Fi, API and OTA credentials, the Shelly IP or hostname and the main fuse rating. The Shelly endpoint must answer `EM.GetStatus?id=0` with `a_current`, `b_current` and `c_current` in amperes. Check that the values rise when a known load is turned on.
 
@@ -29,4 +24,4 @@ The ESP now attempts a read of an already active FC100 session after OTA. If the
 
 ## Rollback
 
-Keep a copy of the previously working ESPHome YAML and headers. Install them through the same ESPHome node name to roll back. A prior 6/39 stop may still need an explicit start after rollback; confirm the charger's state before leaving the installation unattended. Do not rely on an expired 6/25 limit as an overload safeguard.
+Record the Git commit used for a working build. For a repeatable build, replace `@main` in the YAML with a reviewed release tag and change `refresh: 0s` to `refresh: never`. Keep the prior YAML and firmware image for rollback. Install the prior version through the same ESPHome node name. A prior 6/39 stop may still need an explicit start after rollback; confirm the charger's state before leaving the installation unattended. Do not rely on an expired 6/25 limit as an overload safeguard.

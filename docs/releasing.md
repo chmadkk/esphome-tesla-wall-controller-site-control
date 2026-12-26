@@ -16,5 +16,5 @@ Before a stable release:
    release candidate as a prerelease; use a stable version only after the
    hardware tests pass.
 
-Source files required by users: the YAML, three `.h` headers and
-`secrets.example.yaml`. Users fill in their own `secrets.yaml` locally.
+Users copy the YAML and fill in their own `secrets.yaml` locally. ESPHome
+downloads the three headers from the `twc_site` external component in GitHub.

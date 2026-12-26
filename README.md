@@ -39,13 +39,15 @@ See [validation steps](docs/validation.md) before calling a deployment productio
 
 ## Install
 
-1. Copy `twc-site-controller-control.yaml`, `site_controller_control.h`, `site_controller_protocol.h` and `site_controller_policy.h` into the ESPHome configuration directory.
+1. Copy `twc-site-controller-control.yaml` into the ESPHome configuration directory. ESPHome fetches the matching controller headers from this GitHub repository on every configuration validation/build.
 2. Copy `secrets.example.yaml` to `secrets.yaml` there and replace every example value. Set `shelly_ip` and `main_breaker_limit_a` for your installation.
 3. In the YAML, set `device_name` to your existing ESPHome node name if updating an installed controller. Set the charger’s actual installation maximum in the `TWC Site Maximum Current` number; the default and YAML ceiling are 16 A.
 4. Validate and compile the YAML in ESPHome. Install it over USB or OTA. The control switch starts off on a new installation.
 5. Follow the [commissioning checklist](docs/validation.md). Enable automatic control only after the RS-485 read replies and Shelly age look healthy.
 
 An expanded [installation guide](docs/install.md) covers wiring assumptions, setup, rollback and troubleshooting. [Dansk vejledning](docs/da.md).
+
+The YAML tracks `main` with `refresh: 0s`, so future builds can pick up new controller code without copying `.h` files. This is a source update at build time, not an automatic update of a running ESP. For a repeatable firmware build, change the Git reference from `@main` to a reviewed release tag and use `refresh: never`.
 
 ## Home Assistant controls
 

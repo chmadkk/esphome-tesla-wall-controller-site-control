@@ -9,9 +9,12 @@
 !/SECURITY.md
 !/secrets.example.yaml
 !/twc-site-controller-control.yaml
-!/site_controller_control.h
-!/site_controller_protocol.h
-!/site_controller_policy.h
+!/components/
+!/components/twc_site/
+!/components/twc_site/__init__.py
+!/components/twc_site/site_controller_control.h
+!/components/twc_site/site_controller_protocol.h
+!/components/twc_site/site_controller_policy.h
 !/Makefile
 !/.github/
 !/.github/**

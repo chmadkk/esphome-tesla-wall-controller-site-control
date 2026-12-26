@@ -40,6 +40,17 @@ jobs:
           shelly_ip: "192.168.1.50"
           main_breaker_limit_a: "25"
           EOF
+      - name: Build with the component from this checkout
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path('twc-site-controller-control.yaml')
+          text = path.read_text().replace(
+              'github://chmadkk/esphome-tesla-wall-controller-site-control@main',
+              'components',
+          )
+          path.write_text(text)
+          PY
       - name: Validate ESPHome configuration
         run: esphome config twc-site-controller-control.yaml
       - name: Compile ESP32 firmware
