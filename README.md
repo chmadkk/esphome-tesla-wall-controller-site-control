@@ -1,6 +1,6 @@
 # ESPHome Tesla Wall Connector Site Control
 
-Direct Shelly Pro 3EM load control for a Tesla Wall Connector Gen 3 using a LilyGO T-CAN485 and Modbus function 100 (TEDAPI). **Release candidate: hardware validation remains open for start/stop and recovery after ESP OTA.**
+Direct Shelly Pro 3EM load control for a Tesla Wall Connector Gen 3 using a LilyGO T-CAN485 and Modbus function 100 (TEDAPI). **Hardware validation remains open for automatic stop/restart and recovery after ESP OTA on the packaged release.**
 
 > This is experimental EV charging control. Keep the charger installation limit and circuit protection configured correctly. A temporary current limit expires after 15 seconds if communication stops.
 

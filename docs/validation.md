@@ -1,6 +1,6 @@
 # Hardware validation checklist
 
-Status of the packaged release candidate: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
+Status of v0.1.0: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
 
 ## Before enabling automatic control
 

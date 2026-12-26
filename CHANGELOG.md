@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0
 
 - Packaged the controller headers as a Git-backed ESPHome external component;
   new builds check the repository for updates without manual header copies.
@@ -14,4 +14,4 @@
 
 The installation owner reports successful FC100 reconnection after ESP OTA
 and apparently working manual start/stop. The packaged release still needs a
-recorded physical charging and automatic stop/start test before a stable release.
+recorded physical charging and automatic stop/start test.
