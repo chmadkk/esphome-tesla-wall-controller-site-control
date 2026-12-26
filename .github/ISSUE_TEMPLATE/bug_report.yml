@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible controller issue without private device details.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Firmware versions
+      description: Wall Connector, ESPHome, and Shelly firmware versions.
+      placeholder: "Wall Connector 26.42, ESPHome 2026.12.2, Shelly …"
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Include the requested current, readback current and measured vehicle current when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: Remove credentials, private IPs, serial numbers, MAC addresses and vehicle identifiers.

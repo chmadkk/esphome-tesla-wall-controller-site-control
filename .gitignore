@@ -1,0 +1,26 @@
+# Public release allowlist. The workspace also contains private deployment
+# files, hardware backups, and older controller experiments.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/secrets.example.yaml
+!/twc-site-controller-control.yaml
+!/site_controller_control.h
+!/site_controller_protocol.h
+!/site_controller_policy.h
+!/Makefile
+!/.github/
+!/.github/**
+!/docs/
+!/docs/**
+!/tests/
+!/tests/test_site_controller_protocol.cpp
+
+# Never track local credentials, even if a future allowlist entry is broad.
+.ha-token
+secrets.yaml
+**/secrets.yaml

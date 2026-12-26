@@ -1,0 +1,257 @@
+# Tesla Wall Connector Gen 3 site controller over RS-485 (Modbus FC100).
+# Copy this file and both site_controller_*.h headers to ESPHome.
+substitutions:
+  device_name: "twc-site-controller"
+  friendly_name: "TWC Site Controller"
+  shelly_ip: !secret shelly_ip
+  main_breaker_limit_a: !secret main_breaker_limit_a
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.9.0
+  includes:
+    - site_controller_protocol.h
+    - site_controller_policy.h
+    - site_controller_control.h
+  on_boot:
+    - priority: 600
+      then:
+        - switch.turn_on: rs485_5v
+        - switch.turn_on: rs485_enable
+        - switch.turn_on: rs485_auto_direction
+        - delay: 1000ms
+        - lambda: 'site_controller_control().configure("${shelly_ip}", ${main_breaker_limit_a});'
+        - lambda: 'site_controller_control().start();'
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+  baud_rate: 0
+
+http_request:
+  timeout: 1s
+json:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: "TWC Site Control Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+switch:
+  - platform: template
+    name: "TWC Site Control Enable"
+    id: control_enable
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    on_turn_on:
+      - lambda: 'site_controller_control().enabled.store(true);'
+    on_turn_off:
+      - lambda: 'site_controller_control().enabled.store(false);'
+  - platform: gpio
+    id: rs485_5v
+    pin: GPIO16
+    restore_mode: ALWAYS_ON
+    internal: true
+  - platform: gpio
+    id: rs485_enable
+    pin: GPIO19
+    restore_mode: ALWAYS_ON
+    internal: true
+  - platform: gpio
+    id: rs485_auto_direction
+    pin: GPIO17
+    restore_mode: ALWAYS_ON
+    internal: true
+
+number:
+  - platform: template
+    name: "TWC Site Maximum Current"
+    id: site_max_current
+    entity_category: config
+    unit_of_measurement: "A"
+    min_value: 6
+    max_value: 16
+    step: 1
+    initial_value: 16
+    restore_value: false
+    optimistic: true
+    on_value:
+      then:
+        - lambda: |-
+            site_controller_control().max_current_a.store(static_cast<int>(x));
+            site_controller_control().reevaluate.store(true);
+  - platform: template
+    name: "TWC Site Reserve"
+    id: site_reserve
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 30
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    on_value:
+      then:
+        - lambda: |-
+            site_controller_control().reserve_percent.store(static_cast<int>(x));
+            site_controller_control().reevaluate.store(true);
+
+binary_sensor:
+  - platform: template
+    name: "TWC Site Shelly Available"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      const auto sample = site_controller_control().shelly_ms.load();
+      return sample && static_cast<uint32_t>(millis() - sample) < 4000;
+  - platform: template
+    name: "TWC Site Charge Stopped By Controller"
+    entity_category: diagnostic
+    lambda: 'return site_controller_control().charge_stopped.load();'
+
+button:
+  - platform: template
+    name: "TWC Site Stop Charging"
+    icon: mdi:stop
+    on_press:
+      - lambda: |-
+          site_controller_control().start_requested.store(false);
+          site_controller_control().manual_stop.store(true);
+          site_controller_control().reevaluate.store(true);
+  - platform: template
+    name: "TWC Site Start Charging"
+    icon: mdi:play
+    on_press:
+      - switch.turn_on: control_enable
+      - lambda: |-
+          site_controller_control().manual_stop.store(false);
+          site_controller_control().start_requested.store(true);
+          site_controller_control().reevaluate.store(true);
+
+sensor:
+  - platform: template
+    name: "TWC Site Shelly Data Age"
+    unit_of_measurement: "s"
+    accuracy_decimals: 1
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: |-
+      const auto sample = site_controller_control().shelly_ms.load();
+      return sample ? (millis() - sample) / 1000.0f : NAN;
+  - platform: template
+    name: "TWC Site Shelly HTTP Status"
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: 'return site_controller_control().shelly_http_status.load();'
+  - platform: template
+    name: "TWC Site Shelly Errors"
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: 'return site_controller_control().shelly_errors.load();'
+  - platform: template
+    name: "TWC Site Stop Replies"
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: 'return site_controller_control().stop_replies.load();'
+  - platform: template
+    name: "TWC Site Start Replies"
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: 'return site_controller_control().start_replies.load();'
+  - platform: template
+    name: "TWC Site Shelly L1"
+    unit_of_measurement: "A"
+    update_interval: 2s
+    lambda: 'return site_controller_control().shelly_a.load();'
+  - platform: template
+    name: "TWC Site Shelly L2"
+    unit_of_measurement: "A"
+    update_interval: 2s
+    lambda: 'return site_controller_control().shelly_b.load();'
+  - platform: template
+    name: "TWC Site Shelly L3"
+    unit_of_measurement: "A"
+    update_interval: 2s
+    lambda: 'return site_controller_control().shelly_c.load();'
+  - platform: template
+    name: "TWC Site Requested Current"
+    unit_of_measurement: "A"
+    update_interval: 2s
+    lambda: 'return site_controller_control().requested_a.load();'
+  - platform: template
+    name: "TWC Site Readback Current"
+    unit_of_measurement: "A"
+    update_interval: 2s
+    lambda: 'return site_controller_control().confirmed_a.load();'
+  - platform: template
+    name: "TWC Site Confirmed Writes"
+    update_interval: 2s
+    lambda: 'return site_controller_control().confirmed_writes.load();'
+  - platform: template
+    name: "TWC Site Write Errors"
+    update_interval: 2s
+    lambda: 'return site_controller_control().last_error.load();'
+  - platform: template
+    name: "TWC Site Control State"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().state.load();'
+  - platform: template
+    name: "TWC Site Control Tokens"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().probes.load();'
+  - platform: template
+    name: "TWC Site Pass Tokens"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().passes.load();'
+  - platform: template
+    name: "TWC Site Read Replies"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().replies.load();'
+  - platform: template
+    name: "TWC Site Read Timeouts"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().timeouts.load();'
+  - platform: template
+    name: "TWC Site CRC Errors"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().crc_errors.load();'
+  - platform: template
+    name: "TWC Site Last Response Type"
+    update_interval: 2s
+    accuracy_decimals: 0
+    lambda: 'return site_controller_control().last_response_type.load();'
+  - platform: template
+    name: "TWC Site Last Reply Age"
+    unit_of_measurement: "s"
+    update_interval: 2s
+    accuracy_decimals: 1
+    lambda: |-
+      const auto last = site_controller_control().last_reply_ms.load();
+      return last ? (millis() - last) / 1000.0f : NAN;
