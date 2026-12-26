@@ -8,4 +8,4 @@ Kopiér YAML-filen og de tre `.h`-filer til ESPHomes konfigurationsmappe. Opret 
 
 Enhedens måleværdier er ikke en erstatning for sikringer eller laderens installationsgrænse. Den midlertidige 6/25-grænse udløber efter 15 sekunder uden fornyelse. En ESP- eller RS485-fejl kan derfor få laderen til at vende tilbage til sin egen installerede grænse.
 
-Se [installationsvejledningen](install.md) og [testlisten](validation.md) før brug uden opsyn. Start/stop og forbindelsen efter OTA er endnu ikke testet på den pakkede firmware.
+Se [installationsvejledningen](install.md) og [testlisten](validation.md) før brug uden opsyn. Ejeren melder, at forbindelsen virker efter ESP-OTA, og at start/stop ser ud til at virke. En dokumenteret test af den fysiske laderespons og den automatiske stop/genstart mangler stadig.

@@ -10,5 +10,6 @@
 - Validated the ESPHome configuration and compiled the packaged ESP32 firmware
   with ESPHome 2026.12.2 and non-production example credentials.
 
-The FC100 start/stop path and reconnect-after-OTA path still need an on-device
-charging test before the first stable release.
+The installation owner reports successful FC100 reconnection after ESP OTA
+and apparently working manual start/stop. The packaged release still needs a
+recorded physical charging and automatic stop/start test before a stable release.

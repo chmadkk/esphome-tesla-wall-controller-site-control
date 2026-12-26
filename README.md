@@ -22,7 +22,7 @@ The Wall Connector pulls data from the RS-485 bus in its meter mode, but this pr
 | FC100 connection and 6/25 limit with 6/27 readback | Observed on one Gen 3 charger with firmware 26.42; a lower requested current was followed by an immediate charging reduction. |
 | Direct Shelly current readings | Observed on the ESP with HTTP 200 and all three phase values. |
 | Automatic load regulation | Implemented and covered by host-side policy tests; the packaged version still needs a controlled charging test. |
-| 6/39 start/stop and reconnect after ESP OTA | Implemented from the published protocol specification; not yet verified on the installed charger. |
+| 6/39 start/stop and reconnect after ESP OTA | The installation owner reports that the RS-485 connection survives ESP OTA and that manual start/stop appears to work. A recorded response test on the packaged release is still pending. |
 
 The packaged YAML was validated and its ESP32 firmware compiled successfully
 with ESPHome 2026.12.2 using example credentials. This checks the build, not
