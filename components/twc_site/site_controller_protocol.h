@@ -1,5 +1,8 @@
 #pragma once
 
+// Protocol facts: Project Helianthus RS-485 site-controller and TEDAPI specs.
+// Attribution and source links: docs/sources.md in this repository.
+
 #include <array>
 #include <cstddef>
 #include <cstdint>

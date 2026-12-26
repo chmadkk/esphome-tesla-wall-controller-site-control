@@ -69,7 +69,7 @@ Diagnostics include Shelly availability and age, HTTP status, current per phase,
 - A stop command may remain active after an ESP restart. Use the Start button if charging does not resume; the controller cannot infer an earlier stop solely from a new FC100 session.
 - Charger Vitals are not required for control and missing Vitals do not themselves stop charging.
 
-The protocol implementation is based on the community [RS-485 site-controller specification](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/rs485-site-controller-protocol.md) and [TEDAPI message specification](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/tedapi-specification.md). Behaviour may differ on other firmware versions.
+The protocol implementation is based on the community [RS-485 site-controller specification](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/rs485-site-controller-protocol.md) and [TEDAPI message specification](https://github.com/Project-Helianthus/helianthus-docs-modbus/blob/main/protocols/tesla/tedapi-specification.md). Behaviour may differ on other firmware versions. See [Sources and attribution](docs/sources.md) for the origins and licenses of the protocol, Shelly fields, LilyGO pin mapping and related community work.
 
 ## Development
 

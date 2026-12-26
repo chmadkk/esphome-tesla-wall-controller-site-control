@@ -16,7 +16,8 @@ template <size_t N> void valid_frame(const std::array<uint8_t, N> &frame) {
 }
 
 int main() {
-  // Independent CRC vector from the FC100 protocol's worked vitals example.
+  // CRC vector from Project Helianthus' FC100 worked vitals example;
+  // see docs/sources.md for the source and CC0-1.0 documentation license.
   const uint8_t vitals[] = {0x10, 0x64, 0x04, 0x32, 0x02, 0x0a, 0x00};
   assert(crc16(vitals, sizeof(vitals)) == 0xfd5a);
 
