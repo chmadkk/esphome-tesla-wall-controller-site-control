@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.1
+
+- Fixed a cross-task timestamp race that could make a fresh Shelly reading
+  appear roughly 4.3 million seconds old and trigger a false charge stop.
+- Applied the same timestamp handling to the Shelly availability and data-age
+  diagnostics, with regression tests for task timing and timer wraparound.
+
 ## v0.1.0
 
 - Packaged the controller headers as a Git-backed ESPHome external component;

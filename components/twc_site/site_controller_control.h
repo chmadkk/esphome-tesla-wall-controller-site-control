@@ -314,7 +314,7 @@ class SiteControllerControl {
           reevaluate.exchange(false) &&
           static_cast<uint32_t>(now - last_limit_ms) >= 1000) {
         const uint32_t sample_ms = shelly_ms.load();
-        const bool fresh = sample_ms && static_cast<uint32_t>(now - sample_ms) < 4000;
+        const bool fresh = twc_site_policy::sample_fresh(now, sample_ms);
         const float worst = std::max(shelly_a.load(), std::max(shelly_b.load(), shelly_c.load()));
         const float budget = twc_site_policy::budget(main_limit_a.load(), reserve_percent.load());
         if (manual_stop.load() || start_requested.load() ||
@@ -323,7 +323,7 @@ class SiteControllerControl {
       }
       if (state.load() >= 2 && !waiting_reply && static_cast<int32_t>(now - next_read_ms) >= 0) {
         const uint32_t sample_ms = shelly_ms.load();
-        const bool fresh = sample_ms && static_cast<uint32_t>(now - sample_ms) < 4000;
+        const bool fresh = twc_site_policy::sample_fresh(now, sample_ms);
         const float worst = std::max(shelly_a.load(), std::max(shelly_b.load(), shelly_c.load()));
         const float budget = twc_site_policy::budget(main_limit_a.load(), reserve_percent.load());
         const int max_a = std::max(6, std::min(16, max_current_a.load()));

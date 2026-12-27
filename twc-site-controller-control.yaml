@@ -127,7 +127,7 @@ binary_sensor:
     entity_category: diagnostic
     lambda: |-
       const auto sample = site_controller_control().shelly_ms.load();
-      return sample && static_cast<uint32_t>(millis() - sample) < 4000;
+      return twc_site_policy::sample_fresh(static_cast<uint32_t>(millis()), sample);
   - platform: template
     name: "TWC Site Charge Stopped By Controller"
     entity_category: diagnostic
@@ -161,7 +161,7 @@ sensor:
     entity_category: diagnostic
     lambda: |-
       const auto sample = site_controller_control().shelly_ms.load();
-      return sample ? (millis() - sample) / 1000.0f : NAN;
+      return sample ? twc_site_policy::sample_age_ms(static_cast<uint32_t>(millis()), sample) / 1000.0f : NAN;
   - platform: template
     name: "TWC Site Shelly HTTP Status"
     update_interval: 2s

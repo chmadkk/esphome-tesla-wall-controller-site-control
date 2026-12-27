@@ -51,4 +51,10 @@ int main() {
   assert(twc_site_policy::next_limit(19.0f, budget_a, 16, 10, false) == 10);
   assert(!twc_site_policy::no_room_at_six(24.0f, budget_a, 16));
   assert(twc_site_policy::no_room_at_six(23.1f, budget_a, 6));
+  assert(twc_site_policy::sample_fresh(1000u, 1001u));
+  assert(twc_site_policy::sample_age_ms(1000u, 1001u) == 0u);
+  assert(twc_site_policy::sample_fresh(1200u, 1000u));
+  assert(!twc_site_policy::sample_fresh(5000u, 1000u));
+  assert(!twc_site_policy::sample_fresh(1000u, 0u));
+  assert(twc_site_policy::sample_age_ms(10u, UINT32_MAX - 9u) == 20u);
 }

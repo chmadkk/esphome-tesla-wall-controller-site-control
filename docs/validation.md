@@ -1,6 +1,6 @@
 # Hardware validation checklist
 
-Status of v0.1.0: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
+Status of v0.1.1: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. The false Shelly-age stop found during a live oven test is fixed in source and regression-tested, but the patch still needs an on-device retest. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
 
 ## Before enabling automatic control
 

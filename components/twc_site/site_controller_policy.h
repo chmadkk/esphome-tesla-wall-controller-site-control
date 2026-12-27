@@ -2,8 +2,21 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace twc_site_policy {
+
+inline uint32_t sample_age_ms(uint32_t now, uint32_t sample) {
+  if (sample == 0) return UINT32_MAX;
+  // The Shelly task may publish a new timestamp after the control task took
+  // its 'now' snapshot. Treat this small cross-task skew as age zero.
+  if (sample > now && sample - now <= 1000u) return 0;
+  return now - sample;  // Also works across the uint32_t timer wrap.
+}
+
+inline bool sample_fresh(uint32_t now, uint32_t sample) {
+  return sample_age_ms(now, sample) < 4000u;
+}
 
 inline float budget(float main_limit_a, int reserve_percent) {
   return main_limit_a * (1.0f - reserve_percent / 100.0f);
