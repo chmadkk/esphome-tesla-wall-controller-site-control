@@ -10,6 +10,7 @@ Direct Shelly Pro 3EM load control for a Tesla Wall Connector Gen 3 using a Lily
 - Calculates a per-phase budget from the main fuse rating and a configurable reserve (default 10%).
 - Sends a temporary 6–16 A charging limit with TEDAPI 6/25 over RS-485 FC100, then reads it back with 6/27.
 - Reduces the limit promptly when load exceeds the budget. It raises the limit in 1 A steps, around five seconds apart.
+- Waits for five seconds of sustained overload after confirming a 6 A limit before an automatic load-related stop. Manual stop and loss of Shelly data retain their separate behavior.
 - Uses TEDAPI 6/39 to request stop when Shelly data is stale or 6 A cannot fit within the budget. Separate Home Assistant buttons request stop and safe restart.
 - Attempts a read after an ESP reboot so an already active RS-485 session can be recovered without rebooting the Wall Connector.
 
@@ -60,6 +61,10 @@ The YAML tracks `main` with `refresh: 0s`, so future builds can pick up new cont
 | TWC Site Start Charging | Enables control, requires fresh Shelly readings and 6.5 A of room, confirms a 6 A limit, then requests 6/39 start. |
 
 Diagnostics include Shelly availability and age, HTTP status, current per phase, FC100 replies, timeouts, requested limit, readback limit and stop/start reply counts. A 6/39 reply only confirms receipt; check the vehicle or contactor to verify physical charging.
+
+`Readback Current` is the provisional limit reported by TEDAPI 6/27, not the current the car actually draws. After the 15-second provisional limit expires, it may show 32 A; this is not evidence that the car is drawing 32 A or that the installation permits it. The timeout counter covers all FC100 requests. `Last Timeout Operation` identifies the latest timed-out command: 1=read, 2=limit, 3=stop, 4=start.
+
+For load control the ESP uses the highest Shelly phase current. It subtracts any amount above the configured mains budget from the requested charging limit, down to 6 A, and checks the next Shelly readings before changing it again. The readback is a limit, so subtracting it from the mains measurement would misstate the other loads while the vehicle ramps or is stopped. Set `TWC Site Reserve` to 0% for a 25 A budget with a 25 A `main_breaker_limit_a`; 5% reserve makes the budget 23.75 A.
 
 ## Important limits
 

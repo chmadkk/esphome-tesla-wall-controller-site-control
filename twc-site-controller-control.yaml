@@ -241,6 +241,13 @@ sensor:
     accuracy_decimals: 0
     lambda: 'return site_controller_control().timeouts.load();'
   - platform: template
+    name: "TWC Site Last Timeout Operation"
+    update_interval: 2s
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    # 1=read, 2=temporary limit, 3=stop, 4=start.
+    lambda: 'return site_controller_control().last_timeout_operation.load();'
+  - platform: template
     name: "TWC Site CRC Errors"
     update_interval: 2s
     accuracy_decimals: 0

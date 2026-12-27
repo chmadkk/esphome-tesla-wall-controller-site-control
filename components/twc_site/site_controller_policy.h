@@ -22,10 +22,26 @@ inline float budget(float main_limit_a, int reserve_percent) {
   return main_limit_a * (1.0f - reserve_percent / 100.0f);
 }
 
-inline bool no_room_at_six(float worst_a, float budget_a, int requested_a) {
-  return requested_a >= 6 &&
-         worst_a - budget_a > static_cast<float>(requested_a - 6) + 0.5f;
-}
+struct FloorOverloadDebounce {
+  bool active = false;
+  uint32_t since_ms = 0;
+
+  bool update(uint32_t now, bool at_confirmed_six, float worst_a,
+              float budget_a) {
+    const bool overloaded = at_confirmed_six && std::isfinite(worst_a) &&
+                            worst_a > budget_a + 0.5f;
+    if (!overloaded) {
+      active = false;
+      return false;
+    }
+    if (!active) {
+      active = true;
+      since_ms = now;
+      return false;
+    }
+    return static_cast<uint32_t>(now - since_ms) >= 5000u;
+  }
+};
 
 inline int next_limit(float worst_a, float budget_a, int requested_a,
                       int max_a, bool hold_at_six) {

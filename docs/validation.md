@@ -1,12 +1,12 @@
 # Hardware validation checklist
 
-Status of v0.1.1: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. The false Shelly-age stop found during a live oven test is fixed in source and regression-tested, but the patch still needs an on-device retest. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
+Status of v0.1.1: FC100 limit writes/readback and direct Shelly readings have been observed on one installation. The installation owner reports that FC100 reconnects after ESP OTA and manual start/stop appears to work. The false Shelly-age stop found during a live oven test is fixed in source and regression-tested. FC100 request pacing and the five-second stop debounce are also new. These changes still need an on-device retest. A recorded test of physical charging response, automatic stop/start and recovery on the packaged code remains open.
 
 ## Before enabling automatic control
 
 1. Confirm the charger installation maximum and the main fuse rating independently. Check the Shelly CT position and the three phase readings against a known load.
 2. With the control switch off, watch `TWC Site Shelly Available`, `Data Age` and `HTTP Status`. Expect available, below 4 s, and HTTP 200.
-3. Watch `TWC Site Control State`, `Read Replies`, `Read Timeouts` and `CRC Errors`. A read reply counter that increases with a plausible `Readback Current` confirms the serial data path. State 4 means the ESP is trying to recover an already active session after its own reboot.
+3. Watch `TWC Site Control State`, `Read Replies`, `Read Timeouts`, `Last Timeout Operation` and `CRC Errors`. The timeout counter covers all FC100 requests; the last operation is 1=read, 2=limit, 3=stop, 4=start. A read reply counter that increases with a plausible `Readback Current` confirms the serial data path. State 4 means the ESP is trying to recover an already active session after its own reboot.
 4. Confirm the Wall Connector's own status and vehicle current through an independent observation, such as the charger integration or its own app.
 
 ## Controlled charging test

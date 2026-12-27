@@ -49,8 +49,14 @@ int main() {
   assert(twc_site_policy::next_limit(19.0f, budget_a, 10, 16, false) == 11);
   assert(twc_site_policy::next_limit(19.0f, budget_a, 10, 16, true) == 6);
   assert(twc_site_policy::next_limit(19.0f, budget_a, 16, 10, false) == 10);
-  assert(!twc_site_policy::no_room_at_six(24.0f, budget_a, 16));
-  assert(twc_site_policy::no_room_at_six(23.1f, budget_a, 6));
+  twc_site_policy::FloorOverloadDebounce debounce;
+  assert(!debounce.update(1000u, false, 26.0f, budget_a));
+  assert(!debounce.update(2000u, true, 23.1f, budget_a));
+  assert(!debounce.update(6999u, true, 23.1f, budget_a));
+  assert(debounce.update(7000u, true, 23.1f, budget_a));
+  assert(!debounce.update(7001u, true, 22.0f, budget_a));
+  assert(!debounce.update(8000u, true, 23.1f, budget_a));
+  assert(!debounce.update(10000u, true, 23.1f, budget_a));
   assert(twc_site_policy::sample_fresh(1000u, 1001u));
   assert(twc_site_policy::sample_age_ms(1000u, 1001u) == 0u);
   assert(twc_site_policy::sample_fresh(1200u, 1000u));

@@ -6,6 +6,10 @@
   appear roughly 4.3 million seconds old and trigger a false charge stop.
 - Applied the same timestamp handling to the Shelly availability and data-age
   diagnostics, with regression tests for task timing and timer wraparound.
+- Reduced unnecessary FC100 refreshes while the requested limit is unchanged.
+  A new Shelly sample still prompts a limit change quickly when mains load rises.
+- Added a five-second overload debounce after a 6 A limit is confirmed before
+  automatic stop, plus a diagnostic for which FC100 operation last timed out.
 
 ## v0.1.0
 

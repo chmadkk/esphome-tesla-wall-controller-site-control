@@ -24,6 +24,7 @@ class SiteControllerControl {
   std::atomic<uint32_t> passes{0};
   std::atomic<uint32_t> replies{0};
   std::atomic<uint32_t> timeouts{0};
+  std::atomic<int> last_timeout_operation{0};  // 1 read, 2 limit, 3 stop, 4 start
   std::atomic<uint32_t> crc_errors{0};
   std::atomic<uint32_t> last_reply_ms{0};
   std::atomic<int> last_response_type{0};  // 0 none, 1 typed read, 2 TEDAPI error
@@ -183,6 +184,7 @@ class SiteControllerControl {
     uint32_t next_read_ms = now_ms() + 1000;
     uint32_t probe_seen_ms = 0;
     uint32_t last_byte_ms = 0;
+    twc_site_policy::FloorOverloadDebounce overload_debounce;
     for (;;) {
       uint8_t byte = 0;
       const int got = uart_read_bytes(UART_NUM_1, &byte, 1, pdMS_TO_TICKS(1));
@@ -300,6 +302,7 @@ class SiteControllerControl {
         }
       }
       if (waiting_reply && static_cast<int32_t>(now - read_sent_ms) >= 1200) {
+        last_timeout_operation.store(static_cast<int>(pending));
         waiting_reply = false;
         pending = Pending::NONE;
         read_after_write = false;
@@ -317,9 +320,21 @@ class SiteControllerControl {
         const bool fresh = twc_site_policy::sample_fresh(now, sample_ms);
         const float worst = std::max(shelly_a.load(), std::max(shelly_b.load(), shelly_c.load()));
         const float budget = twc_site_policy::budget(main_limit_a.load(), reserve_percent.load());
+        const bool stop_due = overload_debounce.update(
+            now, fresh && enabled.load() && !stopped_by_us &&
+            requested_a.load() == 6 &&
+            confirmed_a.load() == 6, worst, budget);
+        const int requested = requested_a.load();
+        const int max_a = std::clamp(max_current_a.load(), 6, 16);
+        const bool hold_at_six = resume_hold_until_ms &&
+            static_cast<int32_t>(now - resume_hold_until_ms) < 0;
+        const bool limit_change_needed = !stopped_by_us &&
+            twc_site_policy::next_limit(worst, budget, requested, max_a,
+                                        hold_at_six) != requested;
         if (manual_stop.load() || start_requested.load() ||
             (enabled.load() && (!fresh || max_current_a.load() < requested_a.load())) ||
-            (!stopped_by_us && worst > budget + 0.3f)) next_read_ms = now;
+            stop_due || (enabled.load() && fresh && limit_change_needed))
+          next_read_ms = now;
       }
       if (state.load() >= 2 && !waiting_reply && static_cast<int32_t>(now - next_read_ms) >= 0) {
         const uint32_t sample_ms = shelly_ms.load();
@@ -328,11 +343,12 @@ class SiteControllerControl {
         const float budget = twc_site_policy::budget(main_limit_a.load(), reserve_percent.load());
         const int max_a = std::max(6, std::min(16, max_current_a.load()));
         const int previous = requested_a.load();
-        // A 6 A floor cannot protect the mains if the remaining load is too high.
-        // Stop is sent over TEDAPI 6/39; 6/25 is reserved for current limits.
-        const bool no_room_at_six = fresh &&
-            twc_site_policy::no_room_at_six(worst, budget, previous);
-        if ((manual_stop.load() || (enabled.load() && (!fresh || no_room_at_six))) &&
+        // Give the charger time to reach a confirmed 6 A limit. Only a
+        // sustained deficit at that floor triggers an automatic 6/39 stop.
+        const bool stop_due = overload_debounce.update(
+            now, fresh && enabled.load() && !stopped_by_us && previous == 6 &&
+            confirmed_a.load() == 6, worst, budget);
+        if ((manual_stop.load() || (enabled.load() && (!fresh || stop_due))) &&
             !stop_acknowledged) {
           resume_limit_confirmed = false;
           send_charge_command(2);
